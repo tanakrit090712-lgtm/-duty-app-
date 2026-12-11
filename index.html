@@ -1,0 +1,1365 @@
+   <!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="metaTitle">Duty Master</title>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta id="pwaAppTitle" name="apple-mobile-web-app-title" content="Duty Master">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <style>
+        :root {
+            --bg-main: radial-gradient(circle at top left, #2e1065 0%, #0f172a 48%, #082f49 100%);
+            --surface: rgba(30, 41, 59, 0.72);
+            --surface-soft: rgba(15, 23, 42, 0.58);
+            --border-line: rgba(255, 255, 255, 0.14);
+            --sky: #38bdf8;
+            --indigo: #818cf8;
+            --pink: #f472b6;
+            --mint: #4ade80;
+            --amber: #fbbf24;
+            --rose: #fb7185;
+            --text-main: #f8fafc;
+            --text-sub: #cbd5e1;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: var(--bg-main);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 14px 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .brand-wrap { margin: 6px 0 14px; text-align: center; }
+
+        .brand-logo {
+            width: 104px;
+            height: auto;
+            border-radius: 24px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 10px 28px rgba(56, 189, 248, 0.22);
+            animation: popIn 0.55s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.88); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .status-strip {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-line);
+            backdrop-filter: blur(12px);
+        }
+
+        .pill-live { color: var(--sky); border-color: rgba(56, 189, 248, 0.4); }
+        .pill-streak { color: #fbcfe8; border-color: rgba(244, 114, 182, 0.4); }
+
+        .dot-live {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--mint);
+            box-shadow: 0 0 10px var(--mint);
+            animation: blink 1.6s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 1; }
+        }
+
+        .banner-alert {
+            display: none;
+            width: 100%;
+            max-width: 520px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+            border-radius: 18px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(168, 85, 247, 0.22));
+            border: 1.5px solid rgba(251, 113, 133, 0.65);
+            box-shadow: 0 10px 25px rgba(244, 63, 94, 0.2);
+        }
+
+        .banner-title { font-size: 13px; font-weight: 700; color: #fecdd3; margin-bottom: 4px; }
+        #announceContent { font-size: 16px; font-weight: 600; white-space: pre-wrap; }
+
+        .tab-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            max-width: 620px;
+            padding: 6px;
+            margin-bottom: 20px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-line);
+            backdrop-filter: blur(12px);
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-family: 'Kanit', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 9px 15px;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .tab-btn.active {
+            color: #fff;
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 60%, #ec4899 100%);
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+        }
+
+        .card-page {
+            display: none;
+            width: 100%;
+            max-width: 520px;
+            padding: 24px 20px;
+            border-radius: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border-line);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+
+        .card-page.active { display: block; animation: slideUp 0.3s ease; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 {
+            margin: 0 0 14px;
+            background: linear-gradient(90deg, #7dd3fc, #c4b5fd, #f9a8d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h1 { font-size: 22px; }
+        h3 { margin: 0 0 10px; font-size: 16px; color: var(--sky); }
+
+        .deadline-tag {
+            padding: 8px 12px;
+            margin-bottom: 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fecdd3;
+            background: rgba(244, 63, 94, 0.16);
+            border: 1px dashed rgba(251, 113, 133, 0.65);
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        input[type="time"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px 12px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: var(--surface-soft);
+            color: #fff;
+            font-size: 15px;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        .day-hint { margin: -6px 0 12px; font-size: 13px; font-weight: 600; color: var(--sky); }
+
+        .zone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+
+        .zone-chip {
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: var(--surface-soft);
+            color: var(--text-sub);
+            font-family: 'Kanit', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .zone-chip.selected {
+            color: #fff;
+            border-color: var(--mint);
+            background: rgba(74, 222, 128, 0.18);
+        }
+
+        .cam-btn {
+            display: block;
+            width: 100%;
+            padding: 11px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+        }
+
+        .preview-img {
+            display: none;
+            max-width: 100%;
+            max-height: 170px;
+            margin: 0 auto 14px;
+            border-radius: 12px;
+            border: 2px solid var(--sky);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 999px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: #052e16;
+            cursor: pointer;
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+        }
+
+        .admin-open-btn {
+            width: 100%;
+            margin-top: 22px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            border: 1px dashed rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-sub);
+            font-family: 'Kanit', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .score-row { margin-bottom: 12px; }
+
+        .bar-track {
+            width: 100%;
+            height: 13px;
+            margin-top: 5px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8, #a855f7, #f472b6);
+            transition: width 0.45s ease;
+        }
+
+        .feed-item {
+            padding: 11px 12px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--sky);
+        }
+
+        .admin-panel {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 28px;
+            padding: 24px 20px;
+            border-radius: 24px;
+            background: rgba(15, 23, 42, 0.97);
+            border: 2px solid var(--sky);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+        }
+
+        .admin-panel.active-admin { display: block; animation: slideUp 0.35s ease; }
+
+        .admin-box {
+            padding: 16px;
+            margin-bottom: 16px;
+            border-radius: 16px;
+            text-align: left;
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+        .three-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+        .btn-gold {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            cursor: pointer;
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+        }
+
+        .grid-40 { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; margin-top: 10px; }
+
+        .num-cell { padding: 8px 4px; border-radius: 9px; text-align: center; font-size: 11px; font-weight: 700; cursor: pointer; }
+        .cell-ok { color: #4ade80; background: rgba(74, 222, 128, 0.14); border: 1px solid rgba(74, 222, 128, 0.4); }
+        .cell-no { color: #f87171; background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.4); }
+
+        .table-wrap { overflow-x: auto; margin-top: 10px; border-radius: 12px; background: rgba(15, 23, 42, 0.5); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--text-main); }
+        th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+        th { color: var(--sky); background: rgba(15, 23, 42, 0.85); }
+
+        .tag-ok { background: #16a34a; color: #fff; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .tag-no { background: #dc2626; color: #fff; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+        .wheel-box {
+            display: none;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--sky);
+            background: #0f172a;
+            border: 2px dashed var(--sky);
+        }
+    </style>
+
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+</head>
+<body>
+
+<div class="brand-wrap">
+    <img src="data:image/png;base64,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" alt="Logo" class="brand-logo">
+</div>
+
+<div class="status-strip">
+    <div class="pill pill-live">
+        <span class="dot-live"></span>
+        <span>LIVE:</span>
+        <span id="timeShow">...</span>
+    </div>
+    <div class="pill pill-streak" id="streakShow">🔥 Streak โหลด...</div>
+</div>
+
+<div class="banner-alert" id="globalAnnouncement">
+    <div class="banner-title">📢 ประกาศจากหัวหน้าเวร</div>
+    <div id="announceContent"></div>
+</div>
+
+<nav class="tab-bar">
+    <button type="button" class="tab-btn active" id="navText1" onclick="switchPage('submit-page', this)">🚀 บันทึกเข้าเวร</button>
+    <button type="button" class="tab-btn" id="navText2" onclick="switchPage('leaderboard-page', this)">🏆 สถิติกลุ่มวัน</button>
+    <button type="button" class="tab-btn" id="navText3" onclick="switchPage('leave-page', this)">🎫 ยื่นใบลาเวร</button>
+    <button type="button" class="tab-btn" id="navText4" onclick="switchPage('lost-page', this)">📦 ของตกค้าง</button>
+</nav>
+
+<section id="submit-page" class="card-page active">
+    <h1 id="appHeaderTitle">📝 บันทึกข้อมูลเข้าเวร</h1>
+    <div class="deadline-tag" id="timeLimitNotice">⏳ ระบบเปิดรับยอดรายงานถึงเวลา: 16:30 น.</div>
+
+    <label id="lblInputNo">🔢 ระบุเลขที่กลุ่ม (เว้นวรรค เช่น 12 17 18):</label>
+    <input type="text" id="userNoList" placeholder="ตัวอย่าง: 12 17 18 29">
+
+    <label id="lblInputDate">📅 วันที่ปฏิบัติหน้าที่:</label>
+    <input type="date" id="dutyDate" onchange="checkSelectedDayLabel()">
+    <div class="day-hint" id="dayLabelNotice"></div>
+
+    <label id="lblInputZone">🗺️ ติ๊กโซนพื้นที่ทำความสะอาดสำเร็จวันนี้:</label>
+    <div class="zone-grid">
+        <button type="button" class="zone-chip" id="zone1" onclick="toggleZone('zone1', 'zoneName1')">🔲 โหลดพื้นที่...</button>
+        <button type="button" class="zone-chip" id="zone2" onclick="toggleZone('zone2', 'zoneName2')">🔲 โหลดพื้นที่...</button>
+        <button type="button" class="zone-chip" id="zone3" onclick="toggleZone('zone3', 'zoneName3')">🔲 โหลดพื้นที่...</button>
+        <button type="button" class="zone-chip" id="zone4" onclick="toggleZone('zone4', 'zoneName4')">🔲 โหลดพื้นที่...</button>
+    </div>
+
+    <label id="lblInputCam">📸 เปิดกล้องถ่ายภาพยืนยันกลุ่ม:</label>
+    <label for="imageInput" id="btnCamText" class="cam-btn" onclick="playBeep('click')">📷 กดเพื่อเปิดกล้องถ่ายภาพสด</label>
+    <input type="file" id="imageInput" accept="image/*" capture="environment" style="display:none;" onchange="previewImage(event)">
+    <img id="imgPreview" class="preview-img" alt="ตัวอย่างรูปภาพ">
+
+    <button type="button" class="btn-submit" id="submitBtn" onclick="recordDuty()">บันทึกการเข้าเวรสำเร็จ!</button>
+
+    <button type="button" class="admin-open-btn" id="adminTriggerBtn" onclick="loginAdmin()">🔒 เข้าสู่แผงจัดการแอดมินหลังบ้าน</button>
+</section>
+
+<section id="leaderboard-page" class="card-page">
+    <h1 id="pageTitle2">🏆 ทำเนียบความรับผิดชอบกลุ่มวัน</h1>
+    <div id="leaderboardContainer" style="text-align:left; margin-top:14px;"></div>
+</section>
+
+<section id="leave-page" class="card-page">
+    <h1 id="pageTitle3">🎫 ยื่นใบลาเวรดิจิทัล</h1>
+    <label>เลขที่ของฉัน:</label>
+    <input type="number" id="leaveNo" min="1" max="40" placeholder="ระบุเลขที่ตัวเอง">
+    <label>วันที่ขอลาเวร:</label>
+    <input type="date" id="leaveDate">
+    <label>ระบุเหตุผลความจำเป็น & คนทำแทน:</label>
+    <textarea id="leaveReason" rows="2" placeholder="เหตุผลความจำเป็น..."></textarea>
+    <button type="button" class="btn-action" onclick="submitLeave()">ส่งใบลาให้หัวหน้าเวรตรวจ</button>
+    <div id="leaveStatusList"></div>
+</section>
+
+<section id="lost-page" class="card-page">
+    <h1 id="pageTitle4">📦 Lost & Found ของตกค้างใต้โต๊ะ</h1>
+    <input type="text" id="lostItemName" placeholder="พบเจออะไรพิมพ์บอกเพื่อนที่นี่...">
+    <button type="button" class="btn-action" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);" onclick="submitLostItem()">📢 โพสต์แจ้งเข้าสู่แอป</button>
+    <div id="lostItemsList"></div>
+</section>
+
+<section class="admin-panel" id="adminPanel">
+    <h2 style="text-align:center;">🛠️ ADMIN CONTROL PANEL</h2>
+
+    <div class="admin-box">
+        <h3>🎨 1. ตั้งค่าข้อความและรหัสแอดมิน</h3>
+        <div class="two-col">
+            <div>
+                <label>ชื่อแอป PWA:</label>
+                <input type="text" id="setpwaTitle">
+                <label>หัวข้อหน้าแรก:</label>
+                <input type="text" id="seth1Title">
+                <label>หัวข้อหน้าสถิติกลุ่มวัน:</label>
+                <input type="text" id="seth2Title">
+            </div>
+            <div>
+                <label>หัวข้อหน้ายื่นใบลา:</label>
+                <input type="text" id="seth3Title">
+                <label>หัวข้อหน้าของตกค้าง:</label>
+                <input type="text" id="seth4Title">
+                <label>รหัสผ่านแอดมินใหม่:</label>
+                <input type="text" id="setAdminPass">
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <label>คำอธิบายช่องเลขที่:</label>
+                <input type="text" id="setlblNo">
+                <label>คำอธิบายช่องวันที่:</label>
+                <input type="text" id="setlblDate">
+                <label>คำอธิบายโซนพื้นที่:</label>
+                <input type="text" id="setlblZone">
+            </div>
+            <div>
+                <label>ปุ่มเปิดกล้อง:</label>
+                <input type="text" id="setbtnCam">
+                <label>ปุ่มส่งงาน:</label>
+                <input type="text" id="setbtnSubmit">
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <label>ชื่อโซน 1:</label><input type="text" id="setZone1">
+                <label>ชื่อโซน 2:</label><input type="text" id="setZone2">
+            </div>
+            <div>
+                <label>ชื่อโซน 3:</label><input type="text" id="setZone3">
+                <label>ชื่อโซน 4:</label><input type="text" id="setZone4">
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <label>ปุ่มเมนู 1:</label><input type="text" id="setNav1">
+                <label>ปุ่มเมนู 2:</label><input type="text" id="setNav2">
+            </div>
+            <div>
+                <label>ปุ่มเมนู 3:</label><input type="text" id="setNav3">
+                <label>ปุ่มเมนู 4:</label><input type="text" id="setNav4">
+            </div>
+        </div>
+
+        <button type="button" class="btn-action" style="background:linear-gradient(135deg,#22c55e,#15803d); margin-top:6px;" onclick="saveAllTextSettings()">💾 บันทึกการตั้งค่าทั้งหมด</button>
+    </div>
+
+    <div class="three-col" style="margin-bottom:14px;">
+        <button type="button" class="btn-action" style="background:#16a34a; margin:0;" onclick="copyLineReport()">📋 ก๊อปปี้สรุปคนขาดเวร</button>
+        <button type="button" class="btn-action" style="background:#0284c7; margin:0;" onclick="spinLuckyInspector()">🎰 สุ่มคนตรวจห้อง</button>
+        <button type="button" class="btn-action" style="background:#e11d48; margin:0;" onclick="triggerSirenPanic()">⚡ ไซเรนทวงเวรด่วน</button>
+    </div>
+    <div class="wheel-box" id="luckyWheelResult"></div>
+
+    <div class="three-col" style="margin-top:14px;">
+        <div class="admin-box">
+            <h3>✍️ แก้คะแนนกลุ่มวัน</h3>
+            <select id="editGroupSelect">
+                <option value="วันจันทร์">วันจันทร์</option>
+                <option value="วันอังคาร">วันอังคาร</option>
+                <option value="วันพุธ">วันพุธ</option>
+                <option value="วันพฤหัสบดี">วันพฤหัสบดี</option>
+                <option value="วันศุกร์">วันศุกร์</option>
+            </select>
+            <input type="number" id="editGroupScoreInput" placeholder="คะแนนใหม่">
+            <button type="button" class="btn-gold" onclick="updateGroupScoreDirect()">💾 บันทึกคะแนน</button>
+        </div>
+
+        <div class="admin-box">
+            <h3>✍️ แก้ Streak</h3>
+            <select id="editStreakSelect">
+                <option value="วันจันทร์">วันจันทร์</option>
+                <option value="วันอังคาร">วันอังคาร</option>
+                <option value="วันพุธ">วันพุธ</option>
+                <option value="วันพฤหัสบดี">วันพฤหัสบดี</option>
+                <option value="วันศุกร์">วันศุกร์</option>
+            </select>
+            <input type="number" id="editStreakInput" placeholder="จำนวนสัปดาห์">
+            <button type="button" class="btn-action" style="background:#7c3aed; margin:0;" onclick="updateStreakDirect()">💾 บันทึก Streak</button>
+        </div>
+
+        <div class="admin-box">
+            <h3>✍️ ปรับสถานะรายคน</h3>
+            <input type="number" id="editUserNoInput" min="1" max="40" placeholder="เลขที่ (1-40)">
+            <select id="editUserStatusSelect">
+                <option value="1">🟢 ส่งแล้ว</option>
+                <option value="0">🔴 ขาด/โดดเวร</option>
+            </select>
+            <button type="button" class="btn-action" style="background:#059669; margin:0;" onclick="updateUserStatusDirect()">💾 อัปเดตสถานะ</button>
+        </div>
+    </div>
+
+    <div class="two-col">
+        <div class="admin-box">
+            <h3>📅 เช็กชื่อเวรรายวัน</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>วัน</th><th>คิวเลขที่</th><th>สถานะ</th></tr></thead>
+                    <tbody id="dailyDutyTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-box">
+            <h3>🧐 แผงตรวจรายคน (กดสลับได้)</h3>
+            <div class="grid-40" id="roomSummaryGrid"></div>
+        </div>
+    </div>
+
+    <div class="admin-box">
+        <h3>🎫 จัดการใบลาเวร</h3>
+        <div id="adminLeaveContainer">ไม่มีใบลาค้างตรวจสอบ</div>
+    </div>
+
+    <div class="two-col">
+        <div class="admin-box">
+            <h3>📥 ประวัติรูปภาพล่าสุด</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>รูป</th><th>รายละเอียด</th><th>เวลา</th><th>ลบ</th></tr></thead>
+                    <tbody id="reportTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>
+            <div class="admin-box">
+                <h3>⏰ เวลาปิดรับงาน</h3>
+                <input type="time" id="endTimeInput" value="16:30">
+                <button type="button" class="btn-action" style="margin:0;" onclick="updateEndTimeSetting()">💾 บันทึกเวลา</button>
+            </div>
+
+            <div class="admin-box">
+                <h3>🧹 ล้างสถิติ</h3>
+                <button type="button" class="btn-action" style="background:#dc2626;" onclick="resetWeeklyStats()">🔴 ล้างสถานะรายคน (1-40)</button>
+                <button type="button" class="btn-action" style="background:#ea580c;" onclick="resetGroupScores()">🟠 รีเซ็ตคะแนนกลุ่มวัน</button>
+                <button type="button" class="btn-action" style="background:#b45309; margin:0;" onclick="resetStreaks()">🟤 รีเซ็ต Streak</button>
+            </div>
+
+            <div class="admin-box">
+                <h3>📢 ประกาศหน้าแรก</h3>
+                <input type="text" id="announceInput" placeholder="ข้อความประกาศ...">
+                <button type="button" class="btn-action" style="background:#e11d48; margin:0;" onclick="updateAnnouncement()">📣 ปล่อยประกาศ</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    const dutyMasterSchedule = {
+        "วันจันทร์": [12, 17, 18, 29, 33, 19, 34, 7],
+        "วันอังคาร": [2, 3, 4, 5, 11, 35, 38, 20],
+        "วันพุธ": [14, 15, 16, 21, 27, 28, 32, 37],
+        "วันพฤหัสบดี": [6, 9, 24, 22, 25, 39, 8, 10],
+        "วันศุกร์": [1, 13, 23, 26, 30, 31, 40, 36]
+    };
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAGkK7xGMHqS-i5Gv850eTPwDv6yonyn5E",
+        authDomain: "my-duty-app-658a3.firebaseapp.com",
+        databaseURL: "https://wy-wed-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "my-duty-app-658a3",
+        storageBucket: "my-duty-app-658a3.firebasestorage.app",
+        messagingSenderId: "29679488131",
+        appId: "1:29679488131:web:f0c3b72fa491c65e349436",
+        measurementId: "G-WPXZBPVDN9"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    let base64ImageString = "";
+    let currentAdminPass = "admin1234";
+    let globalStatsCache = {};
+    let selectedZones = [];
+    let systemEndTimeStr = "16:30";
+    let latestCustomUiTexts = {};
+    let adminListenersInitialized = false;
+    let activeZoneNames = {
+        zoneName1: "หน้ากระดาน & โต๊ะครู",
+        zoneName2: "หลังห้อง & ถังขยะ",
+        zoneName3: "แถวโต๊ะนักเรียน",
+        zoneName4: "ระเบียง & หน้าต่าง"
+    };
+
+    function playBeep(type) {
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            const ctx = new AudioCtx();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(620, now);
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.08);
+                gain.gain.setValueAtTime(0.13, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.28);
+            } else if (type === 'alarm') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(170, now);
+                osc.frequency.linearRampToValueAtTime(320, now + 0.14);
+                osc.frequency.linearRampToValueAtTime(170, now + 0.28);
+                gain.gain.setValueAtTime(0.11, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.28);
+            }
+        } catch (e) {}
+    }
+
+    function getLocalDateString(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("dutyDate").value = getLocalDateString(new Date());
+        checkSelectedDayLabel();
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        listenAllTextSettings();
+        listenAnnouncement();
+        listenStreak();
+        listenLeavesPublic();
+        listenLostItems();
+        listenLeaderboard();
+        listenEndTimeSetting();
+    });
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById("timeShow").innerText =
+            now.toLocaleDateString('th-TH', { month: 'short', day: 'numeric' }) +
+            " " +
+            now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) +
+            " น.";
+    }
+
+    function switchPage(pageId, btn) {
+        playBeep('click');
+        document.querySelectorAll('.card-page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        if (btn) btn.classList.add('active');
+    }
+
+    function checkSelectedDayLabel() {
+        const dateVal = document.getElementById("dutyDate").value;
+        if (!dateVal) return;
+
+        const [y, m, d] = dateVal.split('-').map(Number);
+        const dayOfWeek = new Date(y, m - 1, d).getDay();
+        const dayNames = ["วันอาทิตย์", "วันจันทร์", "วันอังคาร", "วันพุธ", "วันพฤหัสบดี", "วันศุกร์", "วันเสาร์"];
+        const currentDayName = dayNames[dayOfWeek];
+        const noticeBox = document.getElementById("dayLabelNotice");
+
+        if (dutyMasterSchedule[currentDayName]) {
+            noticeBox.innerText = `📅 คิวของ${currentDayName} (เลขที่: ${dutyMasterSchedule[currentDayName].join(', ')})`;
+            noticeBox.style.color = "var(--sky)";
+        } else {
+            noticeBox.innerText = `⚠️ ${currentDayName} ไม่มีคิวเวรในระบบ`;
+            noticeBox.style.color = "var(--rose)";
+        }
+    }
+
+    function toggleZone(zoneId, zoneKey) {
+        playBeep('click');
+        const btn = document.getElementById(zoneId);
+        const realZoneName = activeZoneNames[zoneKey];
+
+        if (selectedZones.includes(realZoneName)) {
+            selectedZones = selectedZones.filter(z => z !== realZoneName);
+            btn.classList.remove('selected');
+            btn.innerText = "🔲 " + realZoneName;
+        } else {
+            selectedZones.push(realZoneName);
+            btn.classList.add('selected');
+            btn.innerText = "✅ " + realZoneName;
+        }
+    }
+
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                let width = img.width;
+                let height = img.height;
+                const maxDim = 280;
+
+                if (width > height && width > maxDim) {
+                    height = Math.round(height * (maxDim / width));
+                    width = maxDim;
+                } else if (height >= width && height > maxDim) {
+                    width = Math.round(width * (maxDim / height));
+                    height = maxDim;
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+
+                base64ImageString = canvas.toDataURL('image/jpeg', 0.45);
+                const preview = document.getElementById("imgPreview");
+                preview.src = base64ImageString;
+                preview.style.display = "block";
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function applyTextSettingsToPage(data) {
+        if (data.pwaTitle) {
+            document.getElementById("metaTitle").innerText = data.pwaTitle;
+            document.getElementById("pwaAppTitle").content = data.pwaTitle;
+        }
+        if (data.h1Title) document.getElementById("appHeaderTitle").innerText = data.h1Title;
+        if (data.h2Title) document.getElementById("pageTitle2").innerText = data.h2Title;
+        if (data.h3Title) document.getElementById("pageTitle3").innerText = data.h3Title;
+        if (data.h4Title) document.getElementById("pageTitle4").innerText = data.h4Title;
+
+        if (data.lblNo) document.getElementById("lblInputNo").innerText = data.lblNo;
+        if (data.lblDate) document.getElementById("lblInputDate").innerText = data.lblDate;
+        if (data.lblZone) document.getElementById("lblInputZone").innerText = data.lblZone;
+        if (data.btnCam) document.getElementById("btnCamText").innerText = data.btnCam;
+        if (data.btnSubmit) document.getElementById("submitBtn").innerText = data.btnSubmit;
+        currentAdminPass = data.adminPass || "admin1234";
+
+        document.getElementById("adminTriggerBtn").innerText = data.adminTriggerText || "🔒 เข้าสู่แผงจัดการแอดมินหลังบ้าน";
+
+        activeZoneNames.zoneName1 = data.zone1 || "หน้ากระดาน & โต๊ะครู";
+        activeZoneNames.zoneName2 = data.zone2 || "หลังห้อง & ถังขยะ";
+        activeZoneNames.zoneName3 = data.zone3 || "แถวโต๊ะนักเรียน";
+        activeZoneNames.zoneName4 = data.zone4 || "ระเบียง & หน้าต่าง";
+
+        const zoneMap = [
+            { id: "zone1", name: activeZoneNames.zoneName1 },
+            { id: "zone2", name: activeZoneNames.zoneName2 },
+            { id: "zone3", name: activeZoneNames.zoneName3 },
+            { id: "zone4", name: activeZoneNames.zoneName4 }
+        ];
+
+        zoneMap.forEach(z => {
+            const el = document.getElementById(z.id);
+            const isSel = selectedZones.includes(z.name);
+            el.classList.toggle('selected', isSel);
+            el.innerText = (isSel ? "✅ " : "🔲 ") + z.name;
+        });
+
+        if (data.nav1) document.getElementById("navText1").innerText = data.nav1;
+        if (data.nav2) document.getElementById("navText2").innerText = data.nav2;
+        if (data.nav3) document.getElementById("navText3").innerText = data.nav3;
+        if (data.nav4) document.getElementById("navText4").innerText = data.nav4;
+    }
+
+    function populateAdminTextInputs(data) {
+        document.getElementById("setpwaTitle").value = data.pwaTitle || "Duty Master";
+        document.getElementById("seth1Title").value = data.h1Title || "📝 บันทึกข้อมูลเข้าเวร";
+        document.getElementById("seth2Title").value = data.h2Title || "🏆 ทำเนียบความรับผิดชอบกลุ่มวัน";
+        document.getElementById("seth3Title").value = data.h3Title || "🎫 ยื่นใบลาเวรดิจิทัล";
+        document.getElementById("seth4Title").value = data.h4Title || "📦 Lost & Found ของตกค้างใต้โต๊ะ";
+        document.getElementById("setAdminPass").value = data.adminPass || "admin1234";
+
+        document.getElementById("setlblNo").value = data.lblNo || "🔢 ระบุเลขที่กลุ่ม (เว้นวรรค เช่น 12 17 18):";
+        document.getElementById("setlblDate").value = data.lblDate || "📅 วันที่ปฏิบัติหน้าที่:";
+        document.getElementById("setlblZone").value = data.lblZone || "🗺️ ติ๊กโซนพื้นที่ทำความสะอาดสำเร็จวันนี้:";
+        document.getElementById("setbtnCam").value = data.btnCam || "📷 กดเพื่อเปิดกล้องถ่ายภาพสด";
+        document.getElementById("setbtnSubmit").value = data.btnSubmit || "บันทึกการเข้าเวรสำเร็จ!";
+
+        document.getElementById("setZone1").value = data.zone1 || "หน้ากระดาน & โต๊ะครู";
+        document.getElementById("setZone2").value = data.zone2 || "หลังห้อง & ถังขยะ";
+        document.getElementById("setZone3").value = data.zone3 || "แถวโต๊ะนักเรียน";
+        document.getElementById("setZone4").value = data.zone4 || "ระเบียง & หน้าต่าง";
+
+        document.getElementById("setNav1").value = data.nav1 || "🚀 บันทึกเข้าเวร";
+        document.getElementById("setNav2").value = data.nav2 || "🏆 สถิติกลุ่มวัน";
+        document.getElementById("setNav3").value = data.nav3 || "🎫 ยื่นใบลาเวร";
+        document.getElementById("setNav4").value = data.nav4 || "📦 ของตกค้าง";
+    }
+
+    function listenAllTextSettings() {
+        database.ref('customUiTexts').on('value', snapshot => {
+            latestCustomUiTexts = snapshot.val() || {};
+            applyTextSettingsToPage(latestCustomUiTexts);
+        });
+    }
+
+    function saveAllTextSettings() {
+        playBeep('click');
+        const updatePayload = {
+            pwaTitle: document.getElementById("setpwaTitle").value.trim() || "Duty Master",
+            h1Title: document.getElementById("seth1Title").value.trim() || "📝 บันทึกข้อมูลเข้าเวร",
+            h2Title: document.getElementById("seth2Title").value.trim() || "🏆 ทำเนียบความรับผิดชอบกลุ่มวัน",
+            h3Title: document.getElementById("seth3Title").value.trim() || "🎫 ยื่นใบลาเวรดิจิทัล",
+            h4Title: document.getElementById("seth4Title").value.trim() || "📦 Lost & Found ของตกค้างใต้โต๊ะ",
+            lblNo: document.getElementById("setlblNo").value.trim() || "🔢 ระบุเลขที่กลุ่ม (เว้นวรรค เช่น 12 17 18):",
+            lblDate: document.getElementById("setlblDate").value.trim() || "📅 วันที่ปฏิบัติหน้าที่:",
+            lblZone: document.getElementById("setlblZone").value.trim() || "🗺️ ติ๊กโซนพื้นที่ทำความสะอาดสำเร็จวันนี้:",
+            btnCam: document.getElementById("setbtnCam").value.trim() || "📷 กดเพื่อเปิดกล้องถ่ายภาพสด",
+            btnSubmit: document.getElementById("setbtnSubmit").value.trim() || "บันทึกการเข้าเวรสำเร็จ!",
+            adminPass: document.getElementById("setAdminPass").value.trim() || "admin1234",
+            adminTriggerText: "🔒 เข้าสู่แผงจัดการแอดมินหลังบ้าน",
+            zone1: document.getElementById("setZone1").value.trim() || "หน้ากระดาน & โต๊ะครู",
+            zone2: document.getElementById("setZone2").value.trim() || "หลังห้อง & ถังขยะ",
+            zone3: document.getElementById("setZone3").value.trim() || "แถวโต๊ะนักเรียน",
+            zone4: document.getElementById("setZone4").value.trim() || "ระเบียง & หน้าต่าง",
+            nav1: document.getElementById("setNav1").value.trim() || "🚀 บันทึกเข้าเวร",
+            nav2: document.getElementById("setNav2").value.trim() || "🏆 สถิติกลุ่มวัน",
+            nav3: document.getElementById("setNav3").value.trim() || "🎫 ยื่นใบลาเวร",
+            nav4: document.getElementById("setNav4").value.trim() || "📦 ของตกค้าง"
+        };
+
+        database.ref('customUiTexts').update(updatePayload).then(() => {
+            alert("บันทึกเรียบร้อยแล้ว");
+        });
+    }
+
+    function listenEndTimeSetting() {
+        database.ref('adminSettings/endTime').on('value', snapshot => {
+            if (snapshot.exists() && snapshot.val()) {
+                systemEndTimeStr = snapshot.val();
+                document.getElementById("timeLimitNotice").innerText = `⏳ ระบบเปิดรับยอดรายงานถึงเวลา: ${systemEndTimeStr} น. ของทุกวัน`;
+                document.getElementById("endTimeInput").value = systemEndTimeStr;
+            }
+        });
+    }
+
+    function updateEndTimeSetting() {
+        playBeep('click');
+        const newTime = document.getElementById("endTimeInput").value;
+        if (!newTime) return alert("เลือกเวลาก่อน");
+        database.ref('adminSettings').update({ endTime: newTime }).then(() => {
+            alert("อัปเดตเวลาปิดระบบเรียบร้อย");
+        });
+    }
+
+    function recordDuty() {
+        const rawInput = document.getElementById("userNoList").value.trim();
+        const dateInput = document.getElementById("dutyDate").value;
+        const submitBtn = document.getElementById("submitBtn");
+
+        if (!dateInput) return alert("เลือกวันที่เข้าเวรก่อน");
+
+        const now = new Date();
+        const currentTotalMinutes = (now.getHours() * 60) + now.getMinutes();
+        const [limitHour, limitMinute] = (systemEndTimeStr || "16:30").split(':').map(Number);
+        const limitTotalMinutes = (limitHour * 60) + limitMinute;
+
+        if (currentTotalMinutes > limitTotalMinutes) {
+            return alert(`หมดเวลาส่งรายงานแล้ว (${String(limitHour).padStart(2, '0')}:${String(limitMinute).padStart(2, '0')} น.)`);
+        }
+
+        if (!rawInput || selectedZones.length === 0 || !base64ImageString || !base64ImageString.startsWith("data:image/")) {
+            return alert("กรอกเลขที่ ติ๊กโซน และถ่ายรูปให้ครบ");
+        }
+
+        const [y, m, d] = dateInput.split('-').map(Number);
+        const dayOfWeek = new Date(y, m - 1, d).getDay();
+        const dayNames = ["วันอาทิตย์", "วันจันทร์", "วันอังคาร", "วันพุธ", "วันพฤหัสบดี", "วันศุกร์", "วันเสาร์"];
+        const selectedDayName = dayNames[dayOfWeek];
+        const allowedNumbers = dutyMasterSchedule[selectedDayName];
+
+        if (!allowedNumbers) {
+            return alert(`วันนี้ (${selectedDayName}) ไม่มีคิวเวรในระบบ`);
+        }
+
+        const detectedNumbers = rawInput.match(/\d+/g);
+        if (!detectedNumbers) return alert("ไม่พบเลขที่ที่ถูกต้อง");
+
+        const passedNumbers = [];
+        detectedNumbers.forEach(numStr => {
+            const num = parseInt(numStr, 10);
+            if (allowedNumbers.includes(num) && !passedNumbers.includes(num)) {
+                passedNumbers.push(num);
+            }
+        });
+
+        if (passedNumbers.length === 0) {
+            return alert(`เลขที่ที่กรอกไม่อยู่ในคิวเวรประจำ${selectedDayName}`);
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = "กำลังส่งข้อมูล...";
+
+        const thaiDate = new Date(y, m - 1, d).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+        const logTime = now.toLocaleDateString('th-TH', { month: 'short', day: 'numeric' }) +
+            " " +
+            now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) +
+            " น.";
+        const fullReportText = `[${selectedDayName}] เลขที่ ${passedNumbers.sort((a, b) => a - b).join(", ")} | โซน: ${selectedZones.join('/')}`;
+
+        database.ref('dutyLogs').push({
+            name: fullReportText,
+            dutyDate: thaiDate,
+            logTime: logTime,
+            imageData: base64ImageString,
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+        })
+        .then(() => {
+            const updates = {};
+            passedNumbers.forEach(num => {
+                updates['weeklyStats/' + num] = 1;
+            });
+            return Promise.all([
+                database.ref().update(updates),
+                database.ref('leaderboardScores/' + selectedDayName).transaction(v => (v || 0) + 10),
+                database.ref('streaks/' + selectedDayName).transaction(v => (v || 0) + 1)
+            ]);
+        })
+        .then(() => {
+            playBeep('success');
+            alert("บันทึกการเข้าเวรเรียบร้อย");
+            location.reload();
+        })
+        .catch((err) => {
+            submitBtn.disabled = false;
+            submitBtn.innerText = latestCustomUiTexts.btnSubmit || "บันทึกการเข้าเวรสำเร็จ!";
+            alert("ส่งข้อมูลไม่สำเร็จ: " + (err && err.message ? err.message : "ตรวจสอบการเชื่อมต่อหรือสิทธิ์ Firebase"));
+        });
+    }
+
+    function loginAdmin() {
+        playBeep('click');
+        const input = prompt("กรุณาใส่รหัสผ่านผู้ดูแลระบบหลังบ้าน:");
+        if (input === null) return;
+
+        if (input.trim() === currentAdminPass) {
+            playBeep('success');
+            populateAdminTextInputs(latestCustomUiTexts);
+            document.getElementById("adminPanel").classList.add('active-admin');
+
+            if (!adminListenersInitialized) {
+                adminListenersInitialized = true;
+                loadAdminData();
+                listenWeeklyStatsAndRenderTables();
+                listenAdminLeaves();
+            }
+
+            document.getElementById("adminPanel").scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alert("รหัสผ่านไม่ถูกต้อง");
+        }
+    }
+
+    function listenWeeklyStatsAndRenderTables() {
+        database.ref('weeklyStats').on('value', snapshot => {
+            const statsData = snapshot.val() || {};
+            globalStatsCache = statsData;
+
+            const grid = document.getElementById("roomSummaryGrid");
+            grid.innerHTML = "";
+            for (let i = 1; i <= 40; i++) {
+                const div = document.createElement("div");
+                const isDone = Boolean(statsData[i] && statsData[i] > 0);
+                div.className = "num-cell " + (isDone ? "cell-ok" : "cell-no");
+                div.innerHTML = `ลท.${i}<br><span style="font-size:9px;">${isDone ? "ส่งแล้ว" : "🔴 ขาด"}</span>`;
+                div.onclick = () => {
+                    playBeep('click');
+                    toggleUserStatusViaClick(i, isDone ? 0 : 1);
+                };
+                grid.appendChild(div);
+            }
+
+            const tableBody = document.getElementById("dailyDutyTableBody");
+            tableBody.innerHTML = "";
+            Object.keys(dutyMasterSchedule).forEach(dayName => {
+                const tr = document.createElement("tr");
+                const members = dutyMasterSchedule[dayName];
+                let statusHtml = '<div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center;">';
+                members.forEach(num => {
+                    if (statsData[num] && statsData[num] > 0) {
+                        statusHtml += `<span class="tag-ok">ลท.${num} ส่งแล้ว</span>`;
+                    } else {
+                        statusHtml += `<span class="tag-no">ลท.${num} ขาด</span>`;
+                    }
+                });
+                statusHtml += '</div>';
+                tr.innerHTML = `<td style="font-weight:700; color:var(--sky);">${dayName}</td><td>${members.join(', ')}</td><td>${statusHtml}</td>`;
+                tableBody.appendChild(tr);
+            });
+        });
+    }
+
+    function updateGroupScoreDirect() {
+        playBeep('click');
+        const group = document.getElementById("editGroupSelect").value;
+        const score = document.getElementById("editGroupScoreInput").value;
+        if (score === "") return;
+        database.ref('leaderboardScores/' + group).set(parseInt(score, 10)).then(() => {
+            document.getElementById("editGroupScoreInput").value = "";
+            alert("บันทึกคะแนนเรียบร้อย");
+        });
+    }
+
+    function updateStreakDirect() {
+        playBeep('click');
+        const group = document.getElementById("editStreakSelect").value;
+        const streakVal = document.getElementById("editStreakInput").value;
+        if (streakVal === "") return;
+        database.ref('streaks/' + group).set(parseInt(streakVal, 10)).then(() => {
+            document.getElementById("editStreakInput").value = "";
+            alert("บันทึก Streak เรียบร้อย");
+        });
+    }
+
+    function updateUserStatusDirect() {
+        playBeep('click');
+        const num = parseInt(document.getElementById("editUserNoInput").value, 10);
+        const status = parseInt(document.getElementById("editUserStatusSelect").value, 10);
+        if (!num || num < 1 || num > 40) return;
+        toggleUserStatusViaClick(num, status);
+        document.getElementById("editUserNoInput").value = "";
+    }
+
+    function toggleUserStatusViaClick(userNo, targetStatus) {
+        if (targetStatus === 1) {
+            database.ref('weeklyStats/' + userNo).set(1);
+        } else {
+            database.ref('weeklyStats/' + userNo).remove();
+        }
+    }
+
+    function copyLineReport() {
+        playBeep('click');
+        let text = "รายชื่อคนขาดเวรประจำสัปดาห์:\n";
+        let totalMissing = 0;
+
+        Object.keys(dutyMasterSchedule).forEach(dayName => {
+            const missingInDay = dutyMasterSchedule[dayName].filter(num => !globalStatsCache[num] || globalStatsCache[num] <= 0);
+            if (missingInDay.length > 0) {
+                totalMissing += missingInDay.length;
+                text += `- ${dayName}: เลขที่ ${missingInDay.join(', ')}\n`;
+            }
+        });
+
+        if (totalMissing === 0) text += "ครบ 100% ไม่มีคนขาดเวร";
+        navigator.clipboard.writeText(text).then(() => alert("ก๊อปปี้สรุปแล้ว"));
+    }
+
+    function spinLuckyInspector() {
+        playBeep('click');
+        const box = document.getElementById("luckyWheelResult");
+        box.style.display = "block";
+        box.innerText = "🎰 กำลังสุ่ม...";
+        setTimeout(() => {
+            playBeep('success');
+            const luckyNum = Math.floor(Math.random() * 40) + 1;
+            box.innerText = `🎉 เลขที่ ${luckyNum} ช่วยตรวจห้องเย็นนี้`;
+        }, 1000);
+    }
+
+    function triggerSirenPanic() {
+        playBeep('alarm');
+        database.ref('adminSettings').update({
+            announcement: "🚨 แจ้งเตือนเร่งด่วน: กลุ่มเวรวันนี้รีบส่งงานก่อนระบบล็อกด้วย"
+        }).then(() => alert("ส่งประกาศแจ้งเตือนแล้ว"));
+    }
+
+    function resetWeeklyStats() {
+        playBeep('alarm');
+        if (confirm("ล้างสถานะรายคน (1-40) ใช่ไหม?")) database.ref('weeklyStats').remove();
+    }
+
+    function resetGroupScores() {
+        playBeep('alarm');
+        if (confirm("รีเซ็ตคะแนนกลุ่มวันเป็น 0 ใช่ไหม?")) database.ref('leaderboardScores').remove();
+    }
+
+    function resetStreaks() {
+        playBeep('alarm');
+        if (confirm("รีเซ็ต Streak ใช่ไหม?")) database.ref('streaks').remove();
+    }
+
+    function updateAnnouncement() {
+        playBeep('click');
+        const text = document.getElementById("announceInput").value.trim();
+        database.ref('adminSettings').update({ announcement: text }).then(() => {
+            alert("อัปเดตประกาศแล้ว");
+        });
+    }
+
+    function listenAnnouncement() {
+        database.ref('adminSettings/announcement').on('value', s => {
+            const box = document.getElementById("globalAnnouncement");
+            if (s.exists() && s.val()) {
+                document.getElementById("announceContent").innerText = s.val();
+                box.style.display = "block";
+            } else {
+                box.style.display = "none";
+            }
+        });
+    }
+
+    function submitLeave() {
+        playBeep('click');
+        const num = parseInt(document.getElementById("leaveNo").value, 10);
+        const date = document.getElementById("leaveDate").value;
+        const reason = document.getElementById("leaveReason").value.trim();
+        if (!num || !date || !reason) return alert("กรอกข้อมูลใบลาให้ครบ");
+
+        database.ref('leaves').push({
+            num: num,
+            date: date,
+            reason: reason,
+            status: "⏳ รออนุมัติ"
+        }).then(() => {
+            document.getElementById("leaveReason").value = "";
+            alert("ส่งใบลาแล้ว");
+        });
+    }
+
+    function listenLeavesPublic() {
+        database.ref('leaves').on('value', snapshot => {
+            const list = document.getElementById("leaveStatusList");
+            list.innerHTML = "";
+            snapshot.forEach(c => {
+                const item = c.val();
+                list.innerHTML += `<div class="feed-item">เลขที่ ${item.num} ลาวันที่ ${item.date} [<b>${item.status}</b>]<br><span style="color:var(--text-sub);">เหตุผล: ${item.reason}</span></div>`;
+            });
+        });
+    }
+
+    function listenAdminLeaves() {
+        database.ref('leaves').on('value', snapshot => {
+            const container = document.getElementById("adminLeaveContainer");
+            container.innerHTML = "";
+            if (!snapshot.exists()) {
+                container.innerHTML = "ไม่มีใบลาค้างตรวจสอบ";
+                return;
+            }
+            let hasPending = false;
+            snapshot.forEach(c => {
+                const item = c.val();
+                if (item.status === "⏳ รออนุมัติ") {
+                    hasPending = true;
+                    container.innerHTML += `
+                        <div class="feed-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                            <div>เลขที่ ${item.num} ลาวันที่ ${item.date}<br>เหตุผล: ${item.reason}</div>
+                            <button type="button" onclick="playBeep('success'); approveLeave('${c.key}', ${item.num})" style="background:#22c55e; border:none; padding:6px 12px; border-radius:8px; color:#fff; font-weight:700; cursor:pointer; font-family:'Kanit';">อนุมัติ</button>
+                        </div>`;
+                }
+            });
+            if (!hasPending) container.innerHTML = "ไม่มีใบลาค้างตรวจสอบ";
+        });
+    }
+
+    function approveLeave(key, num) {
+        database.ref('leaves/' + key).update({ status: "✅ อนุมัติแล้ว" }).then(() => {
+            database.ref('weeklyStats/' + num).set(1);
+        });
+    }
+
+    function submitLostItem() {
+        playBeep('click');
+        const name = document.getElementById("lostItemName").value.trim();
+        if (!name) return;
+        const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + " น.";
+        database.ref('lostItems').push({ detail: name, time: timeStr }).then(() => {
+            document.getElementById("lostItemName").value = "";
+        });
+    }
+
+    function listenLostItems() {
+        database.ref('lostItems').on('value', snapshot => {
+            const list = document.getElementById("lostItemsList");
+            list.innerHTML = "";
+            if (!snapshot.exists()) {
+                list.innerHTML = "<p style='font-size:12px; color:#94a3b8;'>ไม่มีของตกค้าง</p>";
+                return;
+            }
+            snapshot.forEach(c => {
+                const item = c.val();
+                list.innerHTML += `
+                    <div class="feed-item" style="border-left-color:var(--pink);">
+                        📦 ${item.detail} <span style="font-size:11px; color:var(--text-sub);">(${item.time})</span>
+                        <button type="button" onclick="playBeep('click'); deleteLost('${c.key}')" style="background:none; border:none; color:var(--rose); float:right; cursor:pointer; font-weight:700; font-family:'Kanit';">คืนแล้ว ❌</button>
+                    </div>`;
+            });
+        });
+    }
+
+    function deleteLost(key) {
+        database.ref('lostItems').child(key).remove();
+    }
+
+    function listenLeaderboard() {
+        database.ref('leaderboardScores').on('value', snapshot => {
+            const container = document.getElementById("leaderboardContainer");
+            container.innerHTML = "";
+            const scores = snapshot.val() || {};
+            const days = ["วันจันทร์", "วันอังคาร", "วันพุธ", "วันพฤหัสบดี", "วันศุกร์"];
+            days.forEach(day => {
+                const score = scores[day] || 0;
+                container.innerHTML += `
+                    <div class="score-row">
+                        <strong>🔵 กลุ่ม${day}</strong> (${score} คะแนน)
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: ${Math.min(score, 100)}%;"></div>
+                        </div>
+                    </div>`;
+            });
+        });
+    }
+
+    function listenStreak() {
+        database.ref('streaks').on('value', s => {
+            const data = s.val() || {};
+            let max = 0;
+            Object.keys(data).forEach(k => {
+                if (data[k] > max) max = data[k];
+            });
+            document.getElementById("streakShow").innerText = `🔥 Streak สูงสุด: ${max} วีค`;
+        });
+    }
+
+    function loadAdminData() {
+        database.ref('dutyLogs').orderByChild('timestamp').limitToLast(15).on('value', s => {
+            const body = document.getElementById("reportTableBody");
+            body.innerHTML = "";
+            s.forEach(c => {
+                const item = c.val();
+                body.innerHTML += `
+                    <tr>
+                        <td><img src="${item.imageData || ''}" style="width:36px; height:36px; object-fit:cover; border-radius:6px;" alt="รูปเวร"></td>
+                        <td style="text-align:left; font-size:11px;"><b>${item.name}</b></td>
+                        <td style="font-size:11px; color:var(--text-sub);">${item.logTime}</td>
+                        <td><button type="button" style="background:none; border:none; cursor:pointer;" onclick="playBeep('click'); deleteLog('${c.key}')">❌</button></td>
+                    </tr>`;
+            });
+        });
+    }
+
+    function deleteLog(key) {
+        if (confirm("ลบประวัตินี้ใช่ไหม?")) database.ref('dutyLogs').child(key).remove();
+    }
+</script>
+
+</body>
+</html>
